@@ -18,25 +18,25 @@ class SimpleRotor:
         self.position = 0
 
     def letter_to_number(self, letter):
-        return ord(letter.upper()) - ord('A')
+        return ord(letter.upper()) - ord('A') # Convert letter to number (0-25)
 
     def number_to_letter(self, number):
         if number not in range(0,26):
-            raise ValueError('Number must be in range (0, 25)')
+            raise ValueError('Number must be in range (0, 25)') # Convert number to letter (0-25)
         else:
             return chr(number + ord('A'))
-        
-    def encode_forward(self, letter):
+
+    def encode_forward(self, letter): # Encode letter forward through the rotor
         position = self.letter_to_number(letter)
         output_letter = self.wiring[position]
         return output_letter
 
-    def encode_backward(self, letter):
+    def encode_backward(self, letter): # Encode letter backward through the rotor
         position = self.letter_to_number(letter)
         output_letter = self.wiring.index(position)
         return self.number_to_letter(output_letter)
 
-    def rotate(self):
+    def rotate(self): # Rotate the rotor by one position
         self.position = (self.position + 1) % 26
         self.wiring = self.wiring[1:] + self.wiring[:1]
     
@@ -65,7 +65,6 @@ class EnigmaMachine:
         # Check if right rotor should cause middle rotor to step
         elif self.rotor1.is_at_notch():
             self.rotor2.rotate()
-        
         # Always step the right rotor
         self.rotor1.rotate()
 

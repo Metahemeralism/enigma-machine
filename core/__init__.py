@@ -1,2 +1,3 @@
 # Core package - Implement your imports here
-pass
+if __name__ == "__main__":
+    pass
