@@ -1,2 +1,2 @@
-# cli.py - Implement your command line interface here
+# cli.py
 pass

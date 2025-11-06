@@ -1,2 +1,2 @@
-# gui.py - Implement your graphical interface here
+# gui.py
 pass

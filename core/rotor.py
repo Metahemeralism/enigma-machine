@@ -3,6 +3,7 @@ class Rotor:
         self.name = name
         self.wiring = wiring # Historical wiring configuration
         self.notch = notch # Historical notch position
+        self.ring_setting = 0 # Initial ring setting
         self.position = 0
 
     def letter_to_number(self, letter):
@@ -14,12 +15,12 @@ class Rotor:
         else:
             return chr(number + ord('A'))
 
-    def encode_forward(self, letter): # Encode letter forward through the rotor
+    def encode_forward(self, letter, offset): # Encode letter forward through the rotor
         position = self.letter_to_number(letter)
         output_letter = self.wiring[position]
         return output_letter
 
-    def encode_backward(self, letter): # Encode letter backward through the rotor
+    def encode_backward(self, letter, offset): # Encode letter backward through the rotor
         position = self.letter_to_number(letter)
         output_letter = self.wiring.index(position)
         return self.number_to_letter(output_letter)

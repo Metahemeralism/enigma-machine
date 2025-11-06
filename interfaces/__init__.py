@@ -1,2 +1,2 @@
-# Interfaces package - Implement your interfaces here
+# Interfaces package
 pass
