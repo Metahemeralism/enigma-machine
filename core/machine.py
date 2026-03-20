@@ -1,5 +1,5 @@
 # machine.py - Implement your Enigma machine class here
-from rotor import Rotor
+from .rotor import Rotor
 
 class EnigmaMachine:
     def __init__(self, rotor1, rotor2, rotor3):
@@ -13,7 +13,6 @@ class EnigmaMachine:
         self.rotor3.position = pos3
 
     def step_rotors(self):
-        """Step rotors according to Enigma machine logic"""
         # Check if middle rotor should step (double stepping)
         if self.rotor2.is_at_notch():
             self.rotor2.rotate()

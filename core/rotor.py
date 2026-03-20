@@ -10,14 +10,16 @@ class Rotor:
         return ord(letter.upper()) - ord('A') # Convert letter to number (0-25)
 
     def number_to_letter(self, number):
+        # Convert number to letter (0-25)
         if number not in range(0,26):
-            raise ValueError('Number must be in range (0, 25)') # Convert number to letter (0-25)
+            raise ValueError('Number must be in range (0, 25)')
         else:
-            return chr(number + ord('A'))
+            return chr(number + ord('A')) 
 
     def encode_forward(self, letter, offset): # Encode letter forward through the rotor
         position = self.letter_to_number(letter)
-        output_letter = self.wiring[position]
+        output_letter = self.wiring[(position + offset) % 26]
+        
         return output_letter
 
     def encode_backward(self, letter, offset): # Encode letter backward through the rotor
