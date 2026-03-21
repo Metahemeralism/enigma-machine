@@ -2,8 +2,6 @@
 
 <img width="1106" height="642" alt="image" src="https://github.com/user-attachments/assets/a07ab0d3-9918-452d-b06c-b20fa4f1e01f" />
 
-![Enigma Machine GUI](gui.png)
-
 A Python simulation of the German Wehrmacht Enigma machine used during World War II, featuring historically accurate rotor stepping, plugboard swapping, and reflector routing — with both a graphical and programmatic interface.
 
 ## Further Reading
@@ -61,6 +59,12 @@ pip install -r requirements.txt
 ```bash
 python interfaces/gui.py
 ```
+
+This will open the Enigma Machine GUI shown below. Use the dropdowns to select a rotor type (I, II, III) and start position for each of the three rotor slots, choose a reflector (UKW-A, UKW-B, or UKW-C), and optionally enter plugboard pairs (e.g. `AB CD EF`). Type your message in the input field and click **Encode / Decode** to encrypt or decrypt. Since Enigma is symmetric, running the same ciphertext through with identical settings will recover the original plaintext.
+
+<p align="center">
+  <img width="600" alt="Enigma Machine GUI" src="gui.png" />
+</p>
 
 ### Run tests
 
