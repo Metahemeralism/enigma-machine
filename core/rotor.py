@@ -1,39 +1,34 @@
 class Rotor:
     def __init__(self, name, wiring, notch):
         self.name = name
-        self.wiring = wiring  # Historical wiring configuration
-        self.notch = notch    # Historical notch position
-        self.ring_setting = 0
+        self.wiring = wiring # Historical wiring configuration
+        self.notch = notch # Historical notch position
+        self.ring_setting = 0 # Initial ring setting
         self.position = 0
 
     def letter_to_number(self, letter):
-        return ord(letter.upper()) - ord('A')
+        return ord(letter.upper()) - ord('A') # Convert letter to number (0-25)
 
     def number_to_letter(self, number):
-        if number not in range(0, 26):
+        # Convert number to letter (0-25)
+        if number not in range(0,26):
             raise ValueError('Number must be in range (0, 25)')
-        return chr(number + ord('A'))
+        else:
+            return chr(number + ord('A')) 
 
-    def set_position(self, pos):
-        self.position = self.letter_to_number(pos)
+    def encode_forward(self, letter, offset): # Encode letter forward through the rotor
+        position = self.letter_to_number(letter)
+        output_letter = self.wiring[(position + offset) % 26]
+        return output_letter
 
-    def get_position(self):
-        return self.number_to_letter(self.position)
+    def encode_backward(self, letter, offset): # Encode letter backward through the rotor
+        position = self.letter_to_number(letter)
+        output_letter = self.wiring.index(position)
+        return self.number_to_letter(output_letter)
 
-    def advance(self):
+    def rotate(self): # Rotate the rotor by one position
         self.position = (self.position + 1) % 26
-
-    def encode_forward(self, char):
-        idx = self.letter_to_number(char)
-        shifted = (idx + self.position) % 26
-        out = (ord(self.wiring[shifted]) - ord('A') - self.position) % 26
-        return self.number_to_letter(out)
-
-    def encode_backward(self, char):
-        idx = self.letter_to_number(char)
-        target = chr((idx + self.position) % 26 + ord('A'))
-        out = (self.wiring.index(target) - self.position) % 26
-        return self.number_to_letter(out)
+        self.wiring = self.wiring[1:] + self.wiring[:1]
 
     def is_at_notch(self):
-        return self.get_position() == self.notch
+        return chr(self.position + ord('A')) in self.notch

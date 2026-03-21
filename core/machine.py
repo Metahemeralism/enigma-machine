@@ -57,8 +57,10 @@ class EnigmaMachine:
         return char
     
     def encode_message(self, message: str) -> str:
+        result = []
         for char in message:
             if char.upper() in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
-                yield self.press_key(char)
+                result.append(self.press_key(char.upper()))
             else:
-                yield char  # Non-alphabetic characters are unchanged
+                result.append(char)
+        return ''.join(result)
