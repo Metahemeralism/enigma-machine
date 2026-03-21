@@ -1,50 +1,91 @@
 # Enigma Machine Simulator
 
-This projects the German Army's Enigma machine used during World War II which was successful in encrypting messages. 
-
-## Features
-
-- **Rotor Simulation**: Accurately models the behavior of Enigma rotors, including stepping and turnover mechanisms.
-- **Plugboard Configuration**: Allows for customizable plugboard settings to enhance encryption complexity.
-- **Reflector Implementation**: Simulates the reflector's role in the Enigma machine, ensuring proper signal routing.
-- **User Interfaces**: Provides both command-line and graphical interfaces for user interaction.
+A Python simulation of the German Wehrmacht Enigma machine used during World War II, featuring historically accurate rotor stepping, plugboard swapping, and reflector routing — with both a graphical and programmatic interface.
 
 ## Background
 
-The Enigma machine was a cipher device used by the German military during World War II to encrypt secret messages. Its complex system of rotors, plugboards, and reflectors made it one of the most challenging codes to break at the time. This project aims to simulate the Enigma machine's functionality, allowing users to understand its inner workings and experiment with encryption and decryption processes.
+The Enigma machine was a cipher device used by the German military to encrypt communications. Its interlocking system of rotors, a plugboard, and a reflector produced a polyalphabetic substitution cipher that was exceptionally difficult to break. The Allied effort to crack it — led by Alan Turing and the team at Bletchley Park — is widely credited as a turning point in the war and a foundation of modern computer science.
 
-The machine was successfully broken by Allied cryptanalysts, most notably by the team at Bletchley Park led by Alan Turing. Their work laid the foundation for modern computer science and artificial intelligence.
+This project simulates the Wehrmacht/Luftwaffe Enigma I, including the double-stepping anomaly and full plugboard support.
 
-The specific machine simulated in this project is based on the historical Wehrmacht Enigma model used by the German Army. This model had a choice of 5 rotor configurations of which only 3 could be used at a time.
+## Features
+
+- **Rotors** — historically accurate wiring for rotors I, II, and III with correct notch positions and double-stepping
+- **Reflectors** — support for UKW-A, UKW-B, and UKW-C
+- **Plugboard** — up to 10 letter-pair swaps (Steckerbrett)
+- **GUI** — tkinter-based graphical interface with rotor, reflector, and plugboard configuration
+- **Config-driven** — all historical wirings loaded from `config/` JSON files
 
 ## Project Structure
 
 ```
 enigma/
-├── core/                 # Core Enigma machine components
-│   ├── rotor.py         # Rotor implementation with stepping logic
-│   ├── reflector.py     # Reflector implementation with validation
-│   ├── plugboard.py     # Plugboard (Steckerbrett) implementation
-│   └── machine.py       # Complete Enigma machine assembly
-├── config/              # Historical configuration data
-│   ├── rotors.json      # Rotor wirings and specifications
-│   └── reflectors.json  # Reflector wirings and specifications
-│   └── plugboard_mappings.json  # Plugboard wirings and specifications
-├── interfaces/          # User interfaces
-│   ├── cli.py          # Command-line interface
-│   └── gui.py          # Graphical interface (tkinter)
-├── tests/              # Unit tests
-│   └── test_enigma.py  # Comprehensive test suite
-├── utils/              # Utility functions
-│   └── __init__.py     # Helper functions and utilities
-└── enigma.py           # Main entry point
+├── core/
+│   ├── rotor.py          # Rotor with stepping, forward/backward encoding
+│   ├── reflector.py      # Reflector with wiring validation
+│   ├── plugboard.py      # Plugboard (Steckerbrett) with pair validation
+│   └── machine.py        # EnigmaMachine assembly and encoding pipeline
+├── config/
+│   ├── rotors.json       # Historical rotor wirings and notch positions
+│   └── reflectors.json   # Historical reflector wirings (UKW-A/B/C)
+├── interfaces/
+│   └── gui.py            # Graphical interface (tkinter)
+├── tests/
+│   ├── test_rotor.py
+│   └── test_machine.py
+├── utils/
+│   └── __init__.py       # Config loading helpers
+└── enigma.py             # Entry point / scratch runner
 ```
 
 ## Getting Started
 
-1. Implement the core components in the `core/` directory
-2. Add historical rotor and reflector data to the `config/` files
-3. Build the user interfaces in `interfaces/`
-4. Write tests in `tests/`
-5. Add utility functions in `utils/`
+**Requirements:** Python 3.10+ (tkinter is included in the standard library)
 
+Install test dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run the GUI
+
+```bash
+python interfaces/gui.py
+```
+
+### Run tests
+
+```bash
+pytest tests/
+```
+
+## Usage
+
+In the GUI:
+1. Select a rotor type (I, II, III) and start position for each of the three rotor slots
+2. Select a reflector (UKW-A, UKW-B, or UKW-C)
+3. Optionally enter plugboard pairs (e.g. `AB CD EF`)
+4. Type your message and click **Encode / Decode**
+
+Enigma is symmetric — encoding a ciphertext with the same settings produces the original plaintext.
+
+### Programmatic usage
+
+```python
+from core.machine import EnigmaMachine
+from core.rotor import Rotor
+from core.reflector import Reflector
+from core.plugboard import Plugboard
+
+rotors = [
+    Rotor("I",   "EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"),
+    Rotor("II",  "AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"),
+    Rotor("III", "BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"),
+]
+machine = EnigmaMachine(rotors, Reflector(), Plugboard(["AB", "CD"]))
+machine.set_positions("AAA")
+
+ciphertext = "".join(machine.encode_message("HELLO"))
+print(ciphertext)
+```

@@ -1,26 +1,28 @@
 # gui.py - Enigma Machine GUI
+import json
 import tkinter as tk
 from tkinter import ttk
 import sys
 import os
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 from core.machine import EnigmaMachine
 from core.rotor import Rotor
+from core.reflector import Reflector
 from core.plugboard import Plugboard
 
-# Historical rotor wirings and notch positions
+# Load historical rotor and reflector data from config
+with open(os.path.join(ROOT, "config", "rotors.json")) as f:
+    _rotor_cfg = json.load(f)
 ROTOR_DATA = {
-    "I":   {"wiring": "EKMFLGDQVZNTOWYHXUSPAIBRCJ", "notch": "Q"},
-    "II":  {"wiring": "AJDKSIRUXBLHWTMCQGZNPYFVOE", "notch": "E"},
-    "III": {"wiring": "BDFHJLCPRTXVZNYEIWGAKMUSQO", "notch": "V"},
-    "IV":  {"wiring": "ESOVPZJAYQUIRHXLNFTGKDCMWB", "notch": "J"},
-    "V":   {"wiring": "VZBRGITYUPSDNHLXAWMJQOFECK", "notch": "Z"},
+    name: {"wiring": wiring, "notch": _rotor_cfg["notches"][name]}
+    for name, wiring in _rotor_cfg["rotors"].items()
 }
 
-# Reflector B (standard Wehrmacht/Luftwaffe)
-REFLECTOR_B = "YRUHQSLDPXNGOKMIEBFZCWVJAT"
+with open(os.path.join(ROOT, "config", "reflectors.json")) as f:
+    REFLECTOR_DATA = json.load(f)["reflectors"]
 
 ALPHABET = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
@@ -108,6 +110,16 @@ class EnigmaApp(tk.Tk):
                          font=("Courier", 10)).pack()
             self._rotor_pos_vars.append(pos_var)
 
+        # ── Reflector ──────────────────────────────────────────────────────
+        refF = self._section(self, " ↔  Reflector ")
+        refF.pack(fill=tk.X, **pad)
+
+        self._reflector_var = tk.StringVar(value=list(REFLECTOR_DATA.keys())[0])
+        ttk.Combobox(refF, textvariable=self._reflector_var,
+                     values=list(REFLECTOR_DATA.keys()),
+                     width=10, state="readonly",
+                     font=("Courier", 10)).pack(padx=12, pady=10, anchor="w")
+
         # ── Plugboard ──────────────────────────────────────────────────────
         pf = self._section(self, " ⬤  Plugboard Pairs (e.g.  AB CD EF) ")
         pf.pack(fill=tk.X, **pad)
@@ -172,90 +184,35 @@ class EnigmaApp(tk.Tk):
                               labelanchor="nw")
 
     # ------------------------------------------------------------------ logic
-    def _parse_plugboard(self, pairs_str):
-        """Parse 'AB CD EF' into a full A-Z identity map with swaps applied."""
-        mapping = list(range(26))  # identity
-        for pair in pairs_str.upper().split():
-            if len(pair) == 2 and pair[0].isalpha() and pair[1].isalpha():
-                a, b = ord(pair[0]) - ord('A'), ord(pair[1]) - ord('A')
-                if a != b:
-                    mapping[a], mapping[b] = b, a
-        return mapping
-
-    def _step_rotors(self, positions, notches):
-        """Enigma double-stepping mechanism.
-        positions/notches order: [left, middle, right]
-        """
-        mid_at_notch   = chr(positions[1] + ord('A')) == notches[1]
-        right_at_notch = chr(positions[2] + ord('A')) == notches[2]
-
-        if mid_at_notch:
-            positions[1] = (positions[1] + 1) % 26  # middle steps
-            positions[0] = (positions[0] + 1) % 26  # left steps (double-step)
-        elif right_at_notch:
-            positions[1] = (positions[1] + 1) % 26  # middle carries
-        positions[2] = (positions[2] + 1) % 26      # right always steps
-
-    def _encode_char(self, idx, wirings, positions, plugboard):
-        """Encode one character index (0-25) through the full Enigma pipeline."""
-        # Plugboard in
-        idx = plugboard[idx]
-
-        # Forward: right → middle → left  (indices 2 → 1 → 0)
-        for i in (2, 1, 0):
-            w, p = wirings[i], positions[i]
-            shifted = (idx + p) % 26
-            idx = (ord(w[shifted]) - ord('A') - p) % 26
-
-        # Reflector B
-        idx = ord(REFLECTOR_B[idx]) - ord('A')
-
-        # Backward: left → middle → right  (indices 0 → 1 → 2)
-        for i in (0, 1, 2):
-            w, p = wirings[i], positions[i]
-            target = chr((idx + p) % 26 + ord('A'))
-            idx = (w.index(target) - p) % 26
-
-        # Plugboard out
-        idx = plugboard[idx]
-        return idx
-
     def _encode(self):
         message = self._input_text.get("1.0", tk.END).strip()
         if not message:
             self._status_var.set("No input.")
             return
 
-        # Collect rotor state
-        wirings   = []
-        positions = []
-        notches   = []
-        for i in range(3):
-            rtype = self._rotor_type_vars[i].get()
-            rpos  = self._rotor_pos_vars[i].get()
-            data  = ROTOR_DATA[rtype]
-            wirings.append(data["wiring"])
-            positions.append(ord(rpos) - ord('A'))
-            notches.append(data["notch"])
-
-        plugboard = self._parse_plugboard(self._plugboard_var.get())
-
-        # Encode character by character
-        result = []
-        char_count = 0
-        for char in message:
-            if char.isalpha():
-                self._step_rotors(positions, notches)
-                encoded_idx = self._encode_char(
-                    ord(char.upper()) - ord('A'),
-                    wirings, positions, plugboard
+        try:
+            rotors = [
+                Rotor(
+                    self._rotor_type_vars[i].get(),
+                    ROTOR_DATA[self._rotor_type_vars[i].get()]["wiring"],
+                    ROTOR_DATA[self._rotor_type_vars[i].get()]["notch"],
                 )
-                result.append(chr(encoded_idx + ord('A')))
-                char_count += 1
-            else:
-                result.append(char)  # preserve spaces / punctuation
+                for i in range(3)
+            ]
+            positions = "".join(var.get() for var in self._rotor_pos_vars)
 
-        output = "".join(result)
+            pairs_str = self._plugboard_var.get().upper().split()
+            plugboard = Plugboard(pairs_str) if pairs_str else Plugboard()
+
+            reflector = Reflector(REFLECTOR_DATA[self._reflector_var.get()])
+            machine = EnigmaMachine(rotors, reflector, plugboard)
+            machine.set_positions(positions)
+
+            output = "".join(machine.encode_message(message))
+            char_count = sum(c.isalpha() for c in message)
+        except Exception as e:
+            self._status_var.set(f"Error: {e}")
+            return
 
         self._output_text.configure(state=tk.NORMAL)
         self._output_text.delete("1.0", tk.END)
