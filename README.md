@@ -1,6 +1,12 @@
 # Enigma Machine Simulator
 
+![Enigma Machine Diagram](enigma_machine_diagram.png)
+
 A Python simulation of the German Wehrmacht Enigma machine used during World War II, featuring historically accurate rotor stepping, plugboard swapping, and reflector routing — with both a graphical and programmatic interface.
+
+## Further Reading
+
+[Enigma Machine — Computerphile](https://www.youtube.com/watch?v=RzWB5jL5RX0)
 
 ## Background
 

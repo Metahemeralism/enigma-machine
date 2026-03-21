@@ -28,6 +28,9 @@ notebooks/
 # macOS
 .DS_Store
 
+# Source assets (keep exported PNG, ignore source PDF)
+*.pdf
+
 # Caches
 *.cache
 .cache/
